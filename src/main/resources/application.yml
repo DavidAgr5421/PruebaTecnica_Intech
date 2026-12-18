@@ -7,7 +7,7 @@ spring:
   datasource:
     url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:voting_db}
     username: ${DB_USERNAME:voting_user}
-    password: ${DB_PASSWORD:voting_pass}
+    password: ${DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
   jpa:
     open-in-view: false
@@ -26,11 +26,11 @@ spring:
 app:
   security:
     jwt:
-      secret: ${JWT_SECRET:voting-system-dev-secret-key-please-change-in-production-2026-secure}
+      secret: ${JWT_SECRET}
       expiration-ms: ${JWT_EXPIRATION_MS:3600000}
     admin:
-      username: ${ADMIN_USERNAME:admin}
-      password: ${ADMIN_PASSWORD:admin123}
+      username: ${ADMIN_USERNAME:}
+      password: ${ADMIN_PASSWORD:}
 
 springdoc:
   swagger-ui:
