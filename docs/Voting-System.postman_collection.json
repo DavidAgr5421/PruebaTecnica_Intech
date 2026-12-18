@@ -1,0 +1,432 @@
+{
+  "info": {
+    "name": "Sistema de Votaciones API",
+    "description": "Colección de Postman para probar los endpoints de Autenticación, Votantes, Candidatos y Votos del Sistema de Votaciones.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "jwt_token",
+      "value": ""
+    },
+    {
+      "key": "api_username",
+      "value": "operador1"
+    },
+    {
+      "key": "api_password",
+      "value": "CHANGE_ME_PASSWORD"
+    },
+    {
+      "key": "voter_id",
+      "value": "1"
+    },
+    {
+      "key": "candidate_id",
+      "value": "1"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{jwt_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Autenticación",
+      "item": [
+        {
+          "name": "Registrar usuario (guarda jwt_token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json();",
+                  "  pm.collectionVariables.set('jwt_token', data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{api_username}}\",\n  \"password\": \"{{api_password}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Iniciar sesión (guarda jwt_token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json();",
+                  "  pm.collectionVariables.set('jwt_token', data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{api_username}}\",\n  \"password\": \"{{api_password}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Votantes",
+      "item": [
+        {
+          "name": "Registrar votante",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json();",
+                  "  pm.collectionVariables.set('voter_id', String(data.id));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ana Torres\",\n  \"email\": \"ana.torres@example.com\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/voters",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "voters"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Listar votantes (con filtros y paginación)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/voters?page=0&size=20&sort=id,asc",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "voters"
+              ],
+              "query": [
+                {
+                  "key": "name",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "email",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "has_voted",
+                  "value": "false",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                },
+                {
+                  "key": "sort",
+                  "value": "id,asc"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Obtener votante por ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/voters/{{voter_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "voters",
+                "{{voter_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Eliminar votante",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/voters/{{voter_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "voters",
+                "{{voter_id}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Candidatos",
+      "item": [
+        {
+          "name": "Registrar candidato",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json();",
+                  "  pm.collectionVariables.set('candidate_id', String(data.id));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Laura Mendoza\",\n  \"party\": \"Alianza Digital\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/candidates",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "candidates"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Listar candidatos (con filtros y paginación)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/candidates?page=0&size=20&sort=id,asc",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "candidates"
+              ],
+              "query": [
+                {
+                  "key": "name",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "party",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                },
+                {
+                  "key": "sort",
+                  "value": "id,asc"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Obtener candidato por ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/candidates/{{candidate_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "candidates",
+                "{{candidate_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Eliminar candidato",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/candidates/{{candidate_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "candidates",
+                "{{candidate_id}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Votos",
+      "item": [
+        {
+          "name": "Emitir voto",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"voter_id\": {{voter_id}},\n  \"candidate_id\": {{candidate_id}}\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/votes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "votes"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Listar votos emitidos",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/votes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "votes"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Obtener estadísticas de votación",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/votes/statistics",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "votes",
+                "statistics"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
